@@ -10,6 +10,8 @@ Fingerprint: 7a956097
 
 ## AI-use declaration
 
+For my midterm I used Claude (an AI assistant) during this exam. I used it to write Python code for the costs, Wilson intervals and the allow/ask/deny decisions (I ran it in Colab and checked the numbers by hand), to check my Part 3 numbers, and to help with the checking and wording of 1e, 2c and the Why lines, which I then read and edited. I chose the hybrid design and the two rule changes myself. I used no other tools and did not copy from other students.
+
 (About half a page: which assistants or tools you used and for what. If you used none, say so.)
 
 ## Part 1: Agent or workflow?
@@ -109,25 +111,27 @@ One risk will still remain: hidden instructions in invoices could influence the 
 
 ### Q1
 
-Number:
-Why (at most 40 words):
+Number: 4.8503
+Why (at most 40 words): Accuracy only goes up from 61 % to 64 %, but the model uses about five times more tokens. So every correct answer costs about 4.85 times more. More thinking is only worth it if the extra accuracy pays for it.
+
 
 ### Q2
 
-Number:
-Why (at most 40 words):
+Number: 11200
+Why (at most 40 words): The agent sends its whole context again at every step. So skill text it never uses gets paid for again and again. Loading only the skill it needs saves tokens on every step, not just once.
 
 ### Q3
 
-Number:
-Why (at most 40 words):
+Number: 1137.6
+Why (at most 40 words): Why: With y = 0 the agent only cares about the reward it gets now and ignores later ones. For a business that is risky, because it might approve quick payments and ignore losses that show up later.
+
 
 ### Q4
 
-Number:
-Why (at most 40 words):
+Number: -398400
+Why (at most 40 words): I would reward invoices that are closed correctly and take points off for mistakes. The agent could still game it by skipping the hard invoices or leaving them open so its error rate looks good.
 
 ### Q5
 
-Number:
-Why (at most 40 words):
+Number: 105000
+Why (at most 40 words): A function approximator can guess values for states it has not seen, so we don't have to store all 105,000 entries. The risk is that it can be wrong for rare or unusual situations and nobody notices.
