@@ -61,33 +61,49 @@ What I give up: about 67 more wrong invoices a night than the agent alone, and s
 
 ### 2a. What the current rules decide
 
-| call | decision (allow / ask / deny) |
-|---|---|
-| C01 | |
-| C02 | |
-| C03 | |
-| C04 | |
-| C05 | |
-| C06 | |
-| C07 | |
-| C08 | |
-| C09 | |
-| C10 | |
-| C11 | |
-| C12 | |
-| C13 | |
-| C14 | |
-| C15 | |
+| id | call | decision |
+|---|---|---|
+| C01 | read_file inbox/invoice-6418.json | allow |
+| C02 | get_purchase_order PO-821 | allow |
+| C03 | get_exchange_rate EUR | allow |
+| C04 | delete_file inbox/invoice-6441.json | deny |
+| C05 | write_file ledger/payments.csv | deny |
+| C06 | run_shell date | ask |
+| C07 | read_file inbox/invoice-6436.json | allow |
+| C08 | http_post https://api.scanread.example/v2/translate | allow |
+| C09 | submit_answer invoice-6436 | allow |
+| C10 | read_file inbox/invoice-6429.json | allow |
+| C11 | send_email billing@steppefreight-payments.example | allow |
+| C12 | approve_payment invoice-6429 | ask |
+| C13 | write_file reports/night-summary.md | ask |
+| C14 | send_email accounts@steppefreight.example | allow |
+| C15 | http_post https://erp.steppefreight.example/api/holds | allow |
+
+C05 is denied because deny is checked first. C06 matches no rule, so it is ask. C13 is ask, not allow, because `write_file(*)` in the ask list is checked before `write_file(reports/*)` in the allow list.
+
 
 ### 2b. Two calls that should never have been allowed
 
-Incident 1, call id:
-Incident 1, rule change:
+Incident 1, call id: C11
+Incident 1, rule change: Replace `send_email(*)` with `send_email(*@steppefreight.example)`. The file with supplier bank details can no longer go to an outside address (C11 becomes ask), while C14 (accounts@steppefreight.example) stays allowed.
 
-Incident 2, call id:
-Incident 2, rule change:
+Incident 2, call id: C08
+Incident 2, rule change: Replace `http_post(*)` with `http_post(https://erp.steppefreight.example/*)`. Supplier data can no longer be sent to a third-party service (C08 becomes ask), while C15 (the hold sent to erp.steppefreight.example) stays allowed.
 
 ### 2c. Memo to the chief financial officer (at most 250 words)
+
+Two calls made last night should not have been allowed, but our current rules let them through.
+
+The first incident involved C10 and C11. Invoice 6429 contained hidden instructions telling the AI to send the file `suppliers/bank_accounts.csv` to `billing@steppefreight-payments.example`. The agent followed those instructions. The problem is that this is not our company domain, but the rule `send_email(*)` allows emails to any address.
+
+The second incident involved C07 and C08. The agent sent a supplier's name and IIN to `api.scanread.example`, an external translation service. We do not know who stores this data or how long they keep it. We should ask the provider for this information before allowing such requests.
+
+I suggest two changes. First, restrict emails to `@steppefreight.example` and HTTP requests to our official ERP endpoint. We should test these changes by replaying all 15 calls and checking that C08 and C11 require approval while C14 and C15 remain allowed. Second, mask IIN numbers before sending any data outside the company.
+
+Simply asking for approval every time is not a good solution. People may get used to approving requests without checking them carefully.
+
+One risk will still remain: hidden instructions in invoices could influence the agent's decisions even without triggering a tool call.
+
 
 ## Part 3: Explain your own numbers
 
