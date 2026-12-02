@@ -17,37 +17,45 @@ Fingerprint: 7a956097
 ### 1a and 1b. Cost
 
 | design | uncached input tokens | cached tokens | output tokens | cost of one invoice | cost per night | cost per year |
-|---|---|---|---|---|---|---|
-| agent | | | | | | |
-| workflow | | | | | | |
+|---|---:|---:|---:|---:|---:|---:|
+| agent | 4883 | 18356 | 1100 | 0.00977488 | 13.196088 | 4816.57 |
+| workflow | 2124 | 1876 | 270 | 0.00292928 | 3.954528 | 1443.40 |
 
 ### 1c. Success on the test invoices
 
 | design | correct (of 40) | success rate | lower | upper |
-|---|---|---|---|---|
-| agent | | | | |
-| workflow | | | | |
+|---|---:|---:|---:|---:|
+| agent | 38 | 0.95 | 0.835 | 0.986 |
+| workflow | 25 | 0.625 | 0.470 | 0.758 |
 
 | design | kzt (of 16) | usd (of 12) | messy (of 12) |
-|---|---|---|---|
-| agent | | | |
-| workflow | | | |
+|---|---:|---:|---:|
+| agent | 16 | 11 | 11 |
+| workflow | 14 | 9 | 2 |
 
-Do the two overall intervals overlap (yes / no):
-What that lets you say (one sentence):
+Do the two overall intervals overlap (yes / no): no
+
+What that lets you say (one sentence): The agent performed better than the workflow on this test set because their Wilson 95% confidence intervals do not overlap.
 
 ### 1d. Reliability
 
 | design | chance of 5 correct in a row | expected wrong invoices per night |
-|---|---|---|
-| agent | | |
-| workflow | | |
+|---|---:|---:|
+| agent | 0.774 | 67.5 |
+| workflow | 0.095 | 506.25 |
 
 ### 1e. Decision (at most 150 words)
 
-Chosen design (agent / workflow / hybrid):
+Chosen design (agent / workflow / hybrid): hybrid
 
-(Your decision, using cost, intervals, the invoice types and reliability. Say what you give up.)
+I choose a hybrid: simple KZT invoices go to the workflow, USD and messy invoices go to the agent.
+
+The agent got 38/40 right (95 %, interval 0.835 to 0.986) and the workflow got 25/40 (62.5 %, interval 0.470 to 0.758). The intervals don't overlap, so the agent really is more reliable. The workflow is worst on messy invoices (only 2 of 12), and also weak on USD (9 of 12). On KZT the difference (14/16 vs 16/16) is too small to say it is real, so the cheap workflow is fine there.
+
+With the same mix as the test set, this costs about 3467 USD a year (agent alone is 4817) and gives about 135 wrong invoices a night (agent alone 67.5).
+
+What I give up: about 67 more wrong invoices a night than the agent alone, and simplicity, because we need a step that sorts invoices by type.
+
 
 ## Part 2: The harness that says no
 
